@@ -9,7 +9,7 @@ and almost every task needs the safe test setup from `TASK-002`.
 
 | ID | Title | Priority | Category | Depends on | Size | Independent | File | Status |
 |---|---|---|---|---|---|---|---|---|
-| TASK-001 | Merge the ops branch into main and tag the baseline | P0 | Release | — | M | Yes | `tasks/TASK-001-merge-ops-branch.md` | |
+| TASK-001 | Merge the ops branch into main and tag the baseline | P0 | Release | — | M | Yes | `tasks/TASK-001-merge-ops-branch.md` | done 2026-12-10 |
 | TASK-002 | Isolated test database and working model factories | P0 | QA | TASK-001 | M | After deps | `tasks/TASK-002-isolated-test-database.md` | |
 | TASK-003 | Baseline tests for the ordering workflow | P1 | QA | TASK-002 | M | After deps | `tasks/TASK-003-baseline-order-workflow-tests.md` | |
 | TASK-004 | Customer fork reconciliation report | P0 | Release | TASK-001 | M | After deps | `tasks/TASK-004-customer-fork-reconciliation-report.md` | |
