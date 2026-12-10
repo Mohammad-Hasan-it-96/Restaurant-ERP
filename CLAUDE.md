@@ -17,8 +17,9 @@ composer run dev
 # Run tests (uses real MySQL — SQLite is disabled in phpunit.xml)
 php artisan test
 
-# Run a single test file
+# Run a single test file / single test method
 php artisan test tests/Feature/ExampleTest.php
+php artisan test --filter=test_route_is_blocked_with_403_when_feature_disabled
 
 # Lint PHP (Laravel Pint)
 ./vendor/bin/pint
@@ -41,6 +42,10 @@ php artisan db:seed   # creates admin@Alghadeer.com / password + system configs
 ```
 
 Database: MySQL (`restaurant_erp_db`). Sessions, cache, and queues all use the database driver. **Tests also run against MySQL** — the SQLite/in-memory lines in `phpunit.xml` are commented out.
+
+**Warning — tests wipe the dev database.** There is no `.env.testing` and `phpunit.xml` sets no `DB_DATABASE`, so tests use the same database as `.env`. Several feature tests use `RefreshDatabase`, which drops and re-migrates every table. Running `php artisan test` deletes local data (re-seed afterwards). Ask before running tests if local data matters.
+
+Tests are plain PHPUnit 11 classes (`test_*` methods), not Pest — even though `AGENTS.md` says Pest. `CategoryFactory.php`, `CustomerFactory.php` and `ProductFactory.php` in `database/factories/` are **empty (0 bytes)**; only `UserFactory` works, so `Product::factory()` etc. will fail until they are written.
 
 ## Architecture
 
@@ -210,3 +215,13 @@ Registered in `bootstrap/app.php` (not `Kernel.php` — this is Laravel 12's sli
 
 - `GET /api/health` (`HealthController`) — session-less, unthrottled probe that runs `select 1`; returns 200 `{status: ok}` or 503 when the DB is unreachable. Exempt from `SetLocale` and `ApiLoggingMiddleware`.
 - `/up` — Laravel's built-in health route (configured in `bootstrap/app.php`).
+
+## Overnight Task Runner (`AGENTS.md` / `TASKS.md` / `.agent/`)
+
+The repo also holds files for an unattended local-model runner (`night-run.ps1`, not stored in this repo):
+- `TASKS.md` is the queue. Markers: `[ ]` queued, `[x]` done, `[!]` blocked and rolled back.
+- `AGENTS.md` holds the rules sent to that small local model. It is not written for Claude Code.
+- `.agent/` holds per-task prompts and logs from each run.
+- Commits named `chore: blocked - ...` come from this runner. Their code changes were rolled back, so what they describe (e.g. `Order::isTerminal()`, a filled-in `CustomerFactory`) does not exist yet.
+
+Do not edit these files unless the user asks. The other root `*.md` reports (`PROJECT_STATUS.md`, `PROJECT_AUDIT.md`, etc.) are old notes — check the code before trusting them.
